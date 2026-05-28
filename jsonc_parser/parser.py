@@ -42,12 +42,14 @@ class JsoncParser:
             raise ParserError("{} file cannot be parsed (message: {})".format(_string, str(e)))
 
     @staticmethod
-    def parse_file(filepath: Union[str, os.PathLike]) -> dict:
+    def parse_file(filepath: Union[str, os.PathLike], strict: bool = True) -> dict:
         """
         Parse .jsonc file and deserialize its content into Python dictionary,
         ignoring any comments.
 
-        Parameters: `filepath: str | os.PathLike` - path to file
+        Parameters:
+            `filepath: str | os.PathLike` - path to file
+            `strict: bool` - whether to check file extension strictly
 
         This function will raise a `FunctionParameterError` exception if `filepath` parameter
         has an incorrect type or is empty.
@@ -76,7 +78,7 @@ class JsoncParser:
         if not os.path.exists(filepath) or not os.path.isfile(filepath):
             raise FileError("{} does not exist or is not a file".format(filepath))
 
-        if filepath.split(".")[-1] not in ["json", "jsonc"]:
+        if strict and filepath.split(".")[-1] not in ["json", "jsonc"]:
             raise FileError("file {} has an unsupported extension.".format(filepath))
 
         json_file = open(filepath, "r")
