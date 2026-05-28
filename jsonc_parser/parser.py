@@ -16,7 +16,8 @@ class JsoncParser:
         Parse JSON-as-string and deserialize its content into Python dictionary,
         ignoring any comments.
 
-        Parameters: `_string:str` - path to file
+        Parameters:
+            `_string:str` - the jsonc string needed to be parsed
 
         This function will raise a `FunctionParameterError` exception if `_string` parameter
         has an incorrect type or is empty.
@@ -42,12 +43,14 @@ class JsoncParser:
             raise ParserError("{} file cannot be parsed (message: {})".format(_string, str(e)))
 
     @staticmethod
-    def parse_file(filepath: Union[str, os.PathLike]) -> dict:
+    def parse_file(filepath: Union[str, os.PathLike], encoding: str = "utf-8") -> dict:
         """
         Parse .jsonc file and deserialize its content into Python dictionary,
         ignoring any comments.
 
-        Parameters: `filepath: str | os.PathLike` - path to file
+        Parameters: 
+            `filepath: str | os.PathLike` - path to file
+            `encoding: str` - file encoding, default is "utf-8"
 
         This function will raise a `FunctionParameterError` exception if `filepath` parameter
         has an incorrect type or is empty.
@@ -79,7 +82,7 @@ class JsoncParser:
         if filepath.split(".")[-1] not in ["json", "jsonc"]:
             raise FileError("file {} has an unsupported extension.".format(filepath))
 
-        json_file = open(filepath, "r")
+        json_file = open(filepath, "r", encoding=encoding)
         data_raw = json_file.read()
         json_file.close()
 
@@ -90,13 +93,16 @@ class JsoncParser:
             raise ParserError("{} file cannot be parsed (message: {})".format(filepath, str(e)))
 
     @staticmethod
-    def convert_to_json(filepath: Union[str, os.PathLike], remove_file: bool = False) -> None:
+    def convert_to_json(filepath: Union[str, os.PathLike], encoding: str = "utf-8", remove_file: bool = False) -> None:
         """
         Convert file from .jsonc to .json format, removing any comments from it
 
-        Parameters: `path: str | os.PathLike` is a path to file, `remove_file:bool` indicates if
-        source file will be deleted or not. If set to True, .jsonc file will be deleted from the
-        hard drive, otherwise file remains alongside with its .json output.
+        Parameters: 
+            `filepath: str | os.PathLike` - path to file
+            `encoding: str` - file encoding, default is "utf-8"
+            `remove_file: bool` - indicates if source file will be deleted or not.
+                                If set to True, .jsonc file will be deleted from the disk,
+                                otherwise file remains alongside with its .json output.
 
         This function will raise a `FunctionParameterError` if one or more of function's parameters
         has an incorrect type/invalid value.
@@ -122,7 +128,7 @@ class JsoncParser:
                 )
             )
 
-        data = JsoncParser.parse_file(filepath)
+        data = JsoncParser.parse_file(filepath, encoding)
 
         if remove_file:
             os.remove(filepath)
@@ -131,18 +137,21 @@ class JsoncParser:
         if os.path.exists(new_filename) and os.path.isfile(new_filename):
             raise FileError("{} file already exists".format(new_filename))
 
-        json_file = open(new_filename, "x")
+        json_file = open(new_filename, "x", encoding=encoding)
         json_file.write(json.dumps(data, indent=2))
         json_file.close()
 
     @staticmethod
-    def convert_to_jsonc(filepath: Union[str, os.PathLike], remove_file: bool = False):
+    def convert_to_jsonc(filepath: Union[str, os.PathLike], encoding: str = "utf-8", remove_file: bool = False):
         """
         Convert file .jsonc format, enabling comments.
 
-        Parameters: `filepath: str | os.PathLike` is a path to file, `remove_file:bool` indicates
-        if source file will be deleted or not. If set to True, .json file will be deleted from the
-        hard drive, otherwise file remains alongside with its .jsonc output.
+        Parameters:
+            `filepath: str | os.PathLike` - path to file
+            `encoding: str` - file encoding, default is "utf-8"
+            `remove_file: bool` - indicates if source file will be deleted or not.
+                                If set to True, .json file will be deleted from the disk,
+                                otherwise file remains alongside with its .jsonc output.
 
         This function will raise a `FunctionParameterError` if one or more of function's parameters
         has an incorrect type/invalid value.
@@ -166,7 +175,7 @@ class JsoncParser:
                 )
             )
 
-        data = JsoncParser.parse_file(filepath)
+        data = JsoncParser.parse_file(filepath, encoding)
 
         if remove_file:
             os.remove(filepath)
@@ -175,6 +184,6 @@ class JsoncParser:
         if os.path.exists(new_filename) and os.path.isfile(new_filename):
             raise FileError("{} file already exists".format(new_filename))
 
-        json_file = open(new_filename, "x")
+        json_file = open(new_filename, "x", encoding=encoding)
         json_file.write(json.dumps(data, indent=2))
         json_file.close()
